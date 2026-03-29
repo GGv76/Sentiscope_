@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SentiScope – Product Review Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <div>
+        <div class="logo-name">SentiScope</div>
+        <div class="logo-sub">Product Review Intelligence</div>
+      </div>
+    </div>
+    <div class="header-pills">
+      <span class="pill green">● NLP Engine</span>
+      <span class="pill blue">● VADER Active</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── Search ── -->
+<section class="search-section">
+  <div class="search-wrap">
+    <h1>Decode what customers <span class="accent">really think</span></h1>
+    <p class="sub">Scrapes Amazon & Flipkart · Analyzes with VADER · Stores in SQLite</p>
+
+    <form id="searchForm" class="search-form">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="e.g. iPhone 16, Boat Airdopes, Samsung Galaxy S25…" autocomplete="off"/>
+      <button type="submit" id="searchBtn">ANALYZE</button>
+    </form>
+
+    <!-- Review count controls -->
+    <div class="count-controls">
+      <div class="count-item">
+        <label>Amazon reviews: <span id="amazonVal">50</span></label>
+        <input type="range" id="amazonCount" min="10" max="100" step="10" value="50"/>
+      </div>
+      <div class="count-item">
+        <label>Flipkart reviews: <span id="flipkartVal">50</span></label>
+        <input type="range" id="flipkartCount" min="10" max="100" step="10" value="50"/>
+      </div>
+      <div class="count-total">Total target: <strong id="totalCount">100</strong> reviews</div>
+    </div>
+
+    <div id="statusMsg" class="status-msg hidden"></div>
+    <div id="errorMsg"  class="error-msg  hidden"></div>
+
+    <!-- Recent searches -->
+    <div id="recentWrap" class="recent-wrap hidden">
+      <span class="recent-label">Recent:</span>
+      <div id="recentList" class="recent-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Dashboard (hidden until search) ── -->
+<main id="dashboard" class="hidden">
+
+  <!-- Product title + summary -->
+  <div class="summary-bar">
+    <div>
+      <div id="productTitle" class="product-title"></div>
+      <div id="productSummary" class="product-summary"></div>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card" id="kpi-total">
+      <div class="kpi-icon">📝</div>
+      <div class="kpi-value" id="kv-total">–</div>
+      <div class="kpi-label">Total Reviews</div>
+    </div>
+    <div class="kpi-card green-border" id="kpi-pos">
+      <div class="kpi-icon">↑</div>
+      <div class="kpi-value green" id="kv-pos">–</div>
+      <div class="kpi-label">Positive</div>
+    </div>
+    <div class="kpi-card red-border">
+      <div class="kpi-icon">↓</div>
+      <div class="kpi-value red" id="kv-neg">–</div>
+      <div class="kpi-label">Negative</div>
+    </div>
+    <div class="kpi-card purple-border">
+      <div class="kpi-icon">→</div>
+      <div class="kpi-value purple" id="kv-neu">–</div>
+      <div class="kpi-label">Neutral</div>
+    </div>
+    <div class="kpi-card yellow-border">
+      <div class="kpi-icon">⭐</div>
+      <div class="kpi-value yellow" id="kv-rating">–</div>
+      <div class="kpi-label">Avg Rating</div>
+    </div>
+    <div class="kpi-card blue-border">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-value blue" id="kv-score">–</div>
+      <div class="kpi-label">VADER Score</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Sentiment Distribution</div>
+      <canvas id="pieChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Rating Breakdown</div>
+      <canvas id="barChart"></canvas>
+    </div>
+    <div class="chart-card wide">
+      <div class="chart-title">Sentiment Trend Over Time</div>
+      <canvas id="lineChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Word frequency + cloud -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Word Frequency</div>
+      <canvas id="wordChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Keyword Cloud</div>
+      <div id="wordCloud" class="word-cloud"></div>
+    </div>
+  </div>
+
+  <!-- Reviews Table -->
+  <div class="section-card">
+    <div class="reviews-header">
+      <div class="chart-title">Customer Reviews</div>
+      <div class="filter-btns">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="positive">Positive</button>
+        <button class="filter-btn" data-filter="negative">Negative</button>
+        <button class="filter-btn" data-filter="neutral">Neutral</button>
+      </div>
+    </div>
+    <div id="reviewsGrid" class="reviews-grid"></div>
+  </div>
+
+</main>
+
+<footer>SentiScope · Flask + Selenium + VADER · Built for Major Project</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
